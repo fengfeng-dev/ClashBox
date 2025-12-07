@@ -1,0 +1,1 @@
+export type CommonType = number | string | boolean | Array<number> | Array<string> | Array<boolean> | Array<object>| object | ArrayBuffer

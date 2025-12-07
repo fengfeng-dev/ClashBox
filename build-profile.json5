@@ -5,13 +5,13 @@
         "name": "default",
         "type": "HarmonyOS",
         "material": {
-          "certpath": "C:\\Users\\Administrator\\.ohos\\config\\default_ClashBox_yddCSabCuwuRMJdsGZDxF2XpfNYkUl1fZVP3BG0cRCA=.cer",
-          "keyAlias": "debugKey",
-          "keyPassword": "0000001A585C8E4F255E919A9351E4886E2AAC5C4F1EEFE6FE0830DBCCC871FA759415319FFDB5ED02C7",
-          "profile": "C:\\Users\\Administrator\\.ohos\\config\\default_ClashBox_yddCSabCuwuRMJdsGZDxF2XpfNYkUl1fZVP3BG0cRCA=.p7b",
+          "certpath": "./sign/debug/bananaDebug.cer",
+          "keyAlias": "bananago",
+          "keyPassword": "0000001A298403913191E621EC6FF1DCC46213D30458EF55C51A661D747FF601AFFF24E074B1625EC124",
+          "profile": "./sign/debug/bananaDebug.p7b",
           "signAlg": "SHA256withECDSA",
-          "storeFile": "C:\\Users\\Administrator\\.ohos\\config\\default_ClashBox_yddCSabCuwuRMJdsGZDxF2XpfNYkUl1fZVP3BG0cRCA=.p12",
-          "storePassword": "0000001A307FD42AD2A5E44521CF1A7850CC8991FA3EEFCCF727EBEDBEA124DDA341446BC595953BDC27"
+          "storeFile": "./sign/banana.p12",
+          "storePassword": "0000001AD67C17A409BE61EE37452AE7B7D5500B5E6B031210C7271CC39D966540750E10097175149D53"
         }
       }
     ],
@@ -38,7 +38,7 @@
     ],
     "buildModeSet": [
       {
-        "name": "debug",
+        "name": "debug"
       },
       {
         "name": "release"
@@ -65,6 +65,18 @@
     {
       "name": "xb_components",
       "srcPath": "./xb_components"
+    },
+    {
+      "name": "banana",
+      "srcPath": "./banana",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
     }
   ]
 }

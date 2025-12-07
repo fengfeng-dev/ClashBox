@@ -1,0 +1,414 @@
+import { ProfileRepo } from "proxy_core/src/main/ets/ProfileRepo";
+import { Context, Want } from "@kit.AbilityKit";
+import { SocketProxyService, Profile, ProfileType, UpdateConfigParams, ClashConfig, getHome,
+  LogInfo,
+  Provider,
+  ProxyMode,
+  ProxySort} from "proxy_core";
+import { vpnExtension } from "@kit.NetworkKit";
+import { ConfigData } from "../common/entity/PageArgumentEntity";
+import { promptAction } from "@kit.ArkUI";
+import { ProxyGroup } from "proxy_core/src/main/ets/models/Common";
+import { ConfigExtendedParams } from "proxy_core/src/main/ets/models/ClashConfig";
+import { EventHub, EventKey } from "../common/EventHub";
+import { AppConfig, AppState, ClashCore, getPackageInfo } from "./AppState";
+import  fs from  "@ohos.file.fs"
+import { sleep } from "./EntryAbility";
+import { ProxyItem } from "../common/datasources/ProxyData";
+import { hilog } from "@kit.PerformanceAnalysisKit";
+import { readText } from "proxy_core/src/main/ets/fileUtils";
+import { AccessControl, VpnRawOptions } from "proxy_core/src/main/ets/rpc/IClashManager";
+
+export interface DelayInfo{
+    name: string
+    delay: number
+}
+
+export class ClashViewModel {
+  vpnRequestId = 0;
+  profileRepo = new ProfileRepo()
+  socketProxy = new SocketProxyService()
+  context: Context | undefined
+  async init(context: Context) {
+    const packageInfo = await getPackageInfo()
+    AppState.versionName = packageInfo.versionName
+    AppState.globalUA =  "clash.meta/1.18.7"
+    this.context = context
+    await this.profileRepo.init(context)
+    this.socketProxy.init(context)
+    await this.initGeoIp()
+    await this.ChangeCore(undefined, false)
+  }
+  // 添加配置 url
+  async addOrUpdateProfileByUrl(data: ConfigData, id: string | null){
+    let profile = new Profile(ProfileType.Url, data.configUrl)
+    if(id){
+      const old = await this.profileRepo.query(id)
+      if(old)
+        profile = old
+    }
+    profile.loadContext(this.context)
+    profile.name = data.configName
+    profile.url = data.configUrl
+    profile.autoUpdate = data.isConfigAutoUpdate
+    profile.autoUpdateDuration = data.configAutoUpdateTimeGapValue ?? 10
+    await profile.checkAndUpdate((c)=>this.VailConfig(c))
+    const isExists = await profile.check();
+    if (isExists) {
+      await this.profileRepo.addOrUpdate(profile)
+        .then((value) => {
+          hilog.info(0xFF00, "EditConfig configSaveTestTag", `文件名${profile.name} URL: ${profile.url} 保存结果${value}`)
+          EventHub.sendEvent(EventKey.FetchProfile, null)
+        })
+    } else {
+      promptAction.showToast({message: "文件保存失败！"})
+    }
+  }
+  async addOrUpdateProfileByFile(name: string, path: string, id: string | null){
+    let profile = new Profile(ProfileType.File, path)
+    if (id) {
+      const old = await this.profileRepo.query(id)
+      if (old)
+        profile = old
+    }
+    profile.loadContext(this.context)
+    profile.name = name // decodeURIComponent(path.substring(path.lastIndexOf('/') + 1))
+    await profile.saveByUri(path);
+    const isExists = await profile.check();
+    if (isExists) {
+      await this.profileRepo.addOrUpdate(profile)
+        .then((value) => {
+          hilog.info(0xFF00, "EditConfig configSaveTestTag", `文件名${profile.name} URL: ${profile.url} 保存结果${value}`)
+          EventHub.sendEvent(EventKey.FetchProfile, null)
+        })
+    } else {
+      promptAction.showToast({message: "文件保存失败！"})
+    }
+  }
+
+  async updateProfileConfig(id: string | null): Promise<void>{
+    const ua = AppStorage.get<ClashConfig>("clashConfig")?.["global-ua"]
+    if(id){
+      const profile = await this.getProfile(id)
+      if(profile && profile.type == ProfileType.Url){
+        profile.loadContext(this.context, ua)
+        await profile.update((c)=> this.VailConfig(c))
+        await this.profileRepo.addOrUpdate(profile)
+      }
+    } else {
+      const list = (await this.getProfiles()).filter(d => d.type == ProfileType.Url)
+      for(let p of list){
+        p.loadContext(this.context, ua)
+        await p.update((c) => this.VailConfig(c))
+        await this.profileRepo.addOrUpdate(p)
+      }
+    }
+    EventHub.sendEvent(EventKey.FetchProfile, null)
+  }
+  async VailConfig(config: string): Promise<string>{
+    return this.socketProxy.vailConfig(config)
+  }
+  async changeProxy(profile: Profile, g:string, p: string){
+    try {
+      profile.proxySelected?.set(g, p)
+      await this.profileRepo.addOrUpdate(profile)
+      await this.socketProxy.changeProxy(g, p)
+      EventHub.sendEvent(EventKey.checkIpInfo)
+    } catch (e) {
+      promptAction.showToast({message: e.message, duration:3000})
+    }
+  }
+  async setVpnOptions(options: VpnRawOptions){
+    try {
+      let result = await this.socketProxy.setOptionStates(options)
+      console.log("setVpnOptions", result)
+    } catch (e) {
+      promptAction.showToast({message: e.message, duration:3000})
+    }
+  }
+
+
+  delayMap: Map<string, DelayInfo> = new Map()
+
+  async testDelay(proxyName: string): Promise<number>{
+    try {
+      EventHub.sendEvent(EventKey.TestDelay, { name: proxyName, delay: 0 } as DelayInfo)
+      let delay = await this.socketProxy.healthCheck(proxyName)
+
+      EventHub.sendEvent(EventKey.TestDelay, { name: proxyName, delay: delay } as DelayInfo)
+      this.delayMap.set(proxyName, { name: proxyName, delay: delay } as DelayInfo)
+      return delay;
+    } catch (e) {
+      promptAction.showToast({message: e.message, duration: 3000})
+    }
+    return -1;
+  }
+
+  async testAllDelay(list: ProxyItem[]): Promise<number[]>{
+    const result = await Promise.all(list.map((l)=> this.testDelay(l.name)))
+    let appConfig = AppStorage.get<AppConfig>("appConfig")
+    if (appConfig?.proxySort === ProxySort.Delay) {
+      EventHub.sendEvent(EventKey.FetchProxyGroup)
+    }
+    return result;
+  }
+
+  async updateGeoData( geoType: string, geoName: string): Promise<string>{
+    return this.socketProxy.updateGeoData(geoType, geoName)
+  }
+  async getTraffic(onlyProxy: boolean){
+    return await this.socketProxy.queryTrafficNow(onlyProxy)
+  }
+  async getTotalTraffic(onlyProxy: boolean){
+    return await this.socketProxy.queryTrafficTotal(onlyProxy)
+  }
+  async getProviders(): Promise<Provider[]>{
+    return await this.socketProxy.queryProviders()
+  }
+  async checkIpInfo(){
+    return await this.socketProxy.checkIpInfo()
+  }
+  async queryProviders(){
+    return this.socketProxy.queryProviders()
+  }
+  async updateProvider(provider: Provider){
+    let result = await this.socketProxy.updateProvider(provider)
+    if(result && result != ""){
+      promptAction.showToast({message: provider.name + ":" + result})
+    }
+  }
+  async upLoadProvider(provider: Provider, fileUri: string) {
+    if(!fileUri){
+      return
+    }
+    let result = await this.socketProxy.upLoadProvider(provider, fileUri)
+    if (result && result != ""){
+      promptAction.showToast({message: provider.name + ":" + result})
+    }
+  }
+
+  job?: (()=>void)
+  async startLog(enable: boolean, callback: (d: LogInfo) => void){
+      if(enable){
+        this.job = await this.socketProxy.setLogObserver((message)=>{
+          callback(message)
+        })
+      }else{
+        this.job?.()
+      }
+  }
+
+  async updateProfile(profile: Profile){
+    await this.profileRepo.addOrUpdate(profile)
+  }
+  async getProfiles(): Promise<Profile[]>{
+    return await this.profileRepo.queryAll()
+  }
+  async getProfile(id: string): Promise<Profile | null>{
+    return await this.profileRepo.query(id)
+  }
+  async deleteProfile(id: string): Promise<void>{
+    let p = await this.getProfile(id)
+    p?.delete()
+    await this.profileRepo.delete(id)
+    EventHub.sendEvent(EventKey.FetchProfile, null)
+  }
+  async getConnections(){
+     return await this.socketProxy.queryConnections()
+  }
+  async closeConnection(id:string){
+    return await this.socketProxy.closeConnection(id)
+  }
+  async clearConnections(){
+    return await this.socketProxy.clearConnections()
+  }
+  async getRequestList(){
+    return await this.socketProxy.getRequestList()
+  }
+  async clearRequestList(){
+    return await this.socketProxy.clearRequestList()
+  }
+  async getProxyGroups(model: ProxyMode): Promise<ProxyGroup[]>{
+    try {
+      let list = await this.socketProxy.queryProxyGroups(model)
+      let favoriteProxys = AppStorage.get<Map<string, string>>("favoriteProxys")
+      const groups = list.map((g)=>{
+        g.proxies = g.proxies.map((p) => {
+          p.isShowFavoriteProxy = favoriteProxys?.get(g.name + "|" + p.name) != null
+          p.latency = -1
+          p.g = g.name
+          return p
+        })
+        return g
+      })
+      return groups
+    } catch (e) {
+      console.error("获取代理失败: ", e.stack)
+      promptAction.showToast({message: "获取代理失败: " + (e.message || e) + e.stack})
+    }
+    return []
+  }
+  //BUG 第一次启动，参数传不过去
+  // 第一次要权限弹窗
+  async ChangeCore(coreType: ClashCore | undefined = undefined, restart: boolean = true){
+    let requestId = Date.now();
+    this.vpnRequestId = requestId;
+    const vpnWant = {
+      deviceId: "",
+      bundleName: this.context?.applicationInfo.name, // release: org.xbgroup.clashbox, debug: org.xbgroup.clashboxb
+      abilityName: "ClashVpnAbility",
+      parameters: { "ClashCore" : coreType, requestId }
+    } as Want
+    // 若vpn进程没启动直接停止，会导致卡死或闪退， 不同系统不同现象
+    if (restart){
+      // 停止vpn进程
+      await vpnExtension.stopVpnExtensionAbility(vpnWant)
+    }
+    await new Promise<boolean>( async (resolve, reject)=>{
+      try {
+        await vpnExtension.startVpnExtensionAbility(vpnWant)
+      }catch(e){
+        this.context?.getApplicationContext().killAllProcesses()
+      }
+      resolve(true)
+      setTimeout(() =>{
+        reject(false)
+      }, 10000)
+    })
+    await sleep(600)
+    let result = await this.checkVpnVpnAbility(requestId)
+    if(!result){
+        promptAction.showToast({message:"VpnAbility请求失败! 请重启应用"})
+    }
+    return result;
+  }
+  private async checkVpnVpnAbility(reqId: number): Promise<boolean>{
+    let lockPath = this.context?.filesDir + '/vpn_ipc.lock';
+    if (!await fs.access(lockPath, fs.AccessModeType.EXIST)) {
+        return true;
+    } else {
+        let requestId = await readText(lockPath)
+        return requestId == reqId + "";
+    }
+  }
+
+  async loadProfileAndConfig(id: string, config: ClashConfig | null = null, params: ConfigExtendedParams | null= null){
+    let result = await this.socketProxy.loadConfig({
+      "profile-id": id,
+      config: config ?? new ClashConfig(),
+      params: params ?? {} as ConfigExtendedParams
+    } as UpdateConfigParams)
+    if (result != ""){
+      promptAction.showToast({message: result, duration: 3000 })
+    }
+    EventHub.sendEvent(EventKey.FetchProxyGroup, null)
+  }
+  async ReStartVpn(){
+    if(this.vpnStarted){
+      await this.loadConfig(false)
+      await this.loadVpnOptions()
+      await this.socketProxy.stopClash()
+      await this.socketProxy.startClash()
+    }
+  }
+  vpnStarted = false
+  async StartVpn(){
+    this.vpnStarted = true
+    await this.loadVpnOptions()
+    let result = await this.socketProxy.startClash()
+    // 核心崩溃 小钥匙一直在，要重启两量变
+    if (!result){
+      result = await this.socketProxy.startClash()
+    }
+    if (result){
+      EventHub.sendEvent(EventKey.StartedClash)
+      EventHub.sendEvent(EventKey.checkIpInfo)
+    }
+  }
+  async loadVpnOptions(){
+    let appConfig = AppStorage.get<AppConfig>("appConfig")
+    // if (appConfig?.accessControl == null)
+    //   return
+    if(appConfig?.accessControl){
+      let acceptList = JSON.parse(appConfig?.accessControlAcceptList ?? "[]") as string[]
+      acceptList.push(this.context?.applicationInfo.name as string)
+      const rejectList = JSON.parse(appConfig?.accessControlRejectList ?? "[]") as string[]
+      const accessControl = { accessControl: { mode:appConfig?.accessControlMode ?? "", acceptList: acceptList, rejectList: rejectList } as AccessControl } as VpnRawOptions
+      this.socketProxy.setOptionStates(accessControl)
+    } else {
+      const accessControl = { accessControl: { mode:appConfig?.accessControlMode ?? "", acceptList: [], rejectList: [] } as AccessControl } as VpnRawOptions
+      this.socketProxy.setOptionStates(accessControl)
+    }
+    // 在日志控制台 过滤关键字 vpnConfig, 验证是否配置成功
+
+  }
+
+  async StopVpn(){
+    this.vpnStarted = false
+    this.socketProxy.stopClash()
+    EventHub.sendEvent(EventKey.StopedClash)
+    EventHub.sendEvent(EventKey.checkIpInfo)
+  }
+
+  async initProfile(){
+    let appConfig = AppStorage.get<AppConfig>("appConfig")
+    EventHub.sendEvent(EventKey.StartLog, appConfig?.enableLogger)
+    await this.loadConfig(false)
+    EventHub.sendEvent(EventKey.FetchProxyGroup)
+  }
+
+  proxyGroups :ProxyGroup[] = []
+  async loadConfig(patch: boolean = true){
+    let appConfig = AppStorage.get<AppConfig>("appConfig")
+    let clashConfig = AppStorage.get<ClashConfig>("clashConfig")
+    const profile = await this.profileRepo.query(appConfig?.currentProfileId)
+    await this.loadProfileAndConfig(appConfig?.currentProfileId ?? "", clashConfig, {
+      "is-patch": patch,
+      "is-compatible": true,
+      "override-dns": clashConfig?.overrideDns,
+      "selected-map": profile?.getSelectedMap()
+    } as ConfigExtendedParams)
+  }
+
+  async initGeoIp(){
+    let geoIp = await readFile(this.context?.resourceDir + "/geoip.metadb")
+    let home = await getHome(this.context)
+    writeFile(home+ "/geoip.metadb", geoIp)
+    let geoip = await readFile(this.context?.resourceDir + "/GeoIP.dat")
+    writeFile(home + "/GeoIP.dat", geoip)
+    let geoSite = await readFile(this.context?.resourceDir + "/GeoSite.dat")
+    writeFile(home + "/GeoSite.dat", geoSite)
+    let Country = await readFile(this.context?.resourceDir + "/ASN.mmdb")
+    writeFile(home + "/ASN.mmdb", Country)
+
+  }
+}
+export async  function readFile(filePath: string): Promise<Uint8Array | null> {
+  if(!await fs.access(filePath))
+    return null;
+  const file = await fs.open(filePath)
+  const stats = await fs.stat(filePath)
+  let bufSize = stats.size;
+  let buf = new ArrayBuffer(bufSize);
+  await fs.read(file.fd, buf, { offset: 0, length: bufSize });
+  await fs.close(file);
+  return new Uint8Array(buf);
+}
+export function writeFile(filePath: string, data: Uint8Array | null) {
+  try {
+    // 防止资源被覆盖
+    if (fs.accessSync(filePath, fs.AccessModeType.EXIST))
+      return;
+    if(data != null && data.byteLength > 0){
+      const file = fs.openSync(filePath, fs.OpenMode.CREATE | fs.OpenMode.READ_WRITE| fs.OpenMode.TRUNC)
+      fs.writeSync(file.fd, data.buffer);
+      fs.fsyncSync(file.fd)
+      fs.closeSync(file);
+    }
+  }catch (e) {
+    hilog.error(0x0000, 'EntryAbility', '%{public}s', 'write ' + filePath + ' failure: ' + e.message + e.stack);
+  }
+
+}
+
+export default new ClashViewModel()

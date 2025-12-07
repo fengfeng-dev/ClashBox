@@ -1,11 +1,11 @@
 {
   "app": {
-    "bundleName": "org.xbgroup.clashboxb", // 测试版 图标前景为app_icon_pre
+    "bundleName": "com.bananago.speed.hmos", // 测试版 图标前景为app_icon_pre
     // "bundleName": "org.xbgroup.clashbox", // 正式版 图标前景为panda
     "vendor": "example",
     "versionCode": 1005002,
     "versionName": "1.5.3",
-    "icon": "$media:layered_image",
+    "icon": "$media:app_icon",
     "label": "$string:app_name"
   }
 }

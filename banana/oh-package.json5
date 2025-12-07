@@ -1,0 +1,17 @@
+{
+  "name": "banana",
+  "version": "1.0.0",
+  "description": "Please describe the basic information.",
+  "main": "",
+  "author": "",
+  "license": "",
+  "dependencies": {
+    "@ohos/axios": "^2.2.4",
+    "@pura/harmony-utils": "1.2.4",
+    "@pura/harmony-dialog": "1.0.6",
+    "@ohos/crypto-js": "^2.0.4",
+    "proxy_core": "file:../proxy_core",
+    "xb_components": "file:./../xb_components"
+  }
+}
+

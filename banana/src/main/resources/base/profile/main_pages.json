@@ -1,0 +1,19 @@
+{
+  "src": [
+    "pages/SplashPage",
+    "pages/LoginPage",
+    "pages/RegisterPage",
+    "pages/ForgetPasswordPage",
+    "pages/AcceleratePage",
+    "pages/PersonalCenterPage",
+    "pages/LinesPage",
+    "pages/ShopPage",
+    "pages/PayPage",
+    "pages/InvitePage",
+    "pages/WebNaviPage",
+    "pages/WebNaviMorePage",
+    "pages/WebNaviDetailPage",
+    "pages/BrowserPage",
+    "pages/ProxyModePage"
+  ]
+}
