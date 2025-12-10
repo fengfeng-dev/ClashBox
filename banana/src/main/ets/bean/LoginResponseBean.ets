@@ -49,9 +49,20 @@ export function isExpiredOrNoTraffic(userInfo?: LoginResponseBean) {
 export function getExpireTimeText(loginInfo?: LoginResponseBean): string {
 	if (loginInfo) {
 		const nowTime = DateUtil.getToday()
-		const expireTime = DateUtil.getFormatDateStr(loginInfo?.class_expire ?? '',);
+		const expireTime = DateUtil.getFormatDateStr(loginInfo?.class_expire ?? '');
 		const remainTime = DateUtil.compareDays(nowTime, expireTime);
-		return `${remainTime > 0 ? remainTime + "天" : "已过期"}`
+		if(remainTime == 1){
+			const remainMill = DateUtil.compareDate(nowTime, expireTime) / 1000;
+			const hours = Math.floor(remainMill / 3600);
+			if (hours > 0) {
+				return `${hours}小时`;
+			} else {
+				const minutes = Math.floor(remainMill / 60);
+				return `${minutes}分钟`;
+			}
+		}else{
+			return `${remainTime > 0 ? remainTime + "天" : "已过期"}`
+		}
 	} else {
 		return '0天'
 	}
