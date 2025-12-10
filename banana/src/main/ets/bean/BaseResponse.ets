@@ -1,4 +1,4 @@
-export class   BaseResponse<T>{
+export class  BaseResponse<T = Object>{
   code : number = -1;
   info : string = '';
   data? : T;
@@ -17,7 +17,7 @@ export class   BaseResponse<T>{
     return response;
   }
 
-  static success<T = Object>(data: T): BaseResponse<T> {
+  static success<T = Object>(data?: T): BaseResponse<T> {
     const newResponse = new BaseResponse<T>();
     newResponse.code = 200;
     newResponse.info = 'success';

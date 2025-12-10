@@ -1,8 +1,7 @@
 import ApiService from '../net/ApiService';
-import { LogUtil, StrUtil } from '@pura/harmony-utils';
+import { LogUtil, ObjectUtil, StrUtil } from '@pura/harmony-utils';
 import { showToast } from '../utils/ToastUtil';
 import { router } from '@kit.ArkUI';
-import LoginUtils from '../utils/LoginUtils';
 
 @ObservedV2
 export class LoginViewModel {
@@ -26,11 +25,16 @@ export class LoginViewModel {
 
     try {
       const response = await ApiService.login(this.username, this.password);
-      if (response.isSuccess() && response.data?.data) {
-        LoginUtils.setLoginInfo(response.data.data)
-        router.replaceUrl({
-          url: 'pages/AcceleratePage'
-        })
+      if (response.isSuccess() && response.data) {
+        const code = ObjectUtil.getValue<number>(response.data, 'code') ?? -1
+        const message = ObjectUtil.getValue<string>(response.data, 'info')
+        if (code == 200) {
+          router.replaceUrl({
+            url: 'pages/AcceleratePage'
+          })
+        } else {
+          showToast(message ?? '登录失败！')
+        }
       } else {
         showToast(response.message())
       }

@@ -12,7 +12,7 @@ export interface LoginResponseBean {
 	node_speedlimit: number;
 	node_connector: number;
 	pc_sub: string;
-	android_sub: object[];
+	android_sub: string[];
 	defaultProxy: string;
 	user_id: number;
 	is_qlogin: boolean;

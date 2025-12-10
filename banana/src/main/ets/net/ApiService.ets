@@ -54,7 +54,7 @@ class ApiService {
   }
 
   async login(username: string, password: string) {
-    return axiosClient.post<BaseResponse<BaseResponse<LoginResponseBean>>>({
+    return axiosClient.post<BaseResponse<Object>>({
       url: NetworkConstants.getLoginUrl(),
       headers: new AxiosHeaders(),
       showLoading: true,
