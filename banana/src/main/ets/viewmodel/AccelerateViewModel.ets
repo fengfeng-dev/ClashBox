@@ -1,5 +1,5 @@
 import { DialogHelper } from '@pura/harmony-dialog';
-import { AppUtil, ArrayUtil, DialogUtil, LogUtil, PreferencesUtil, StrUtil } from '@pura/harmony-utils';
+import { AppUtil, ArrayUtil, DialogUtil, LogUtil, PreferencesUtil, StrUtil, WantUtil } from '@pura/harmony-utils';
 import { Config, ConfigBanner } from '../bean/Config';
 import {
   getExpireTimeText,
@@ -204,7 +204,7 @@ export class AccelerateViewModel {
         })
       } else {
         if (StrUtil.isNotEmpty(this.searchText)) {
-          openWebNaviDetailPage(`https://www.google.com.hk/search?q=${this.searchText}`)
+          WantUtil.toWebBrowser(`https://www.google.com.hk/search?q=${this.searchText}`)
         }
       }
     }
