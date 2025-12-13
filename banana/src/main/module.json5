@@ -66,47 +66,47 @@
         // 振动器
         "name": "ohos.permission.VIBRATE"
       },
-      {
-        // 长时后台
-        "name": "ohos.permission.KEEP_BACKGROUND_RUNNING",
-        "usedScene": {
-          "abilities": [
-            "EntryAbility",
-            "ClashVpnAbility"
-          ],
-          "when": "inuse"
-        }
-      },
-      {
-        "name": "ohos.permission.LOCATION",
-        "reason":  "$string:permission_reason_MICROPHONE",
-        "usedScene": {
-          "abilities": [
-            "EntryAbility"
-          ],
-          "when": "inuse"
-        }
-      },
-      {
-        "name": "ohos.permission.LOCATION_IN_BACKGROUND",
-        "reason": "$string:permission_reason_MICROPHONE",
-        "usedScene": {
-          "abilities": [
-            "EntryAbility"
-          ],
-          "when": "inuse"
-        }
-      },
-      {
-        "name": "ohos.permission.APPROXIMATELY_LOCATION",
-        "reason": "$string:permission_reason_MICROPHONE",
-        "usedScene": {
-          "abilities": [
-            "EntryAbility"
-          ],
-          "when": "inuse"
-        }
-      },
+//      {
+//        // 长时后台
+//        "name": "ohos.permission.KEEP_BACKGROUND_RUNNING",
+//        "usedScene": {
+//          "abilities": [
+//            "EntryAbility",
+//            "ClashVpnAbility"
+//          ],
+//          "when": "inuse"
+//        }
+//      },
+//      {
+//        "name": "ohos.permission.LOCATION",
+//        "reason":  "$string:permission_reason_MICROPHONE",
+//        "usedScene": {
+//          "abilities": [
+//            "EntryAbility"
+//          ],
+//          "when": "inuse"
+//        }
+//      },
+//      {
+//        "name": "ohos.permission.LOCATION_IN_BACKGROUND",
+//        "reason": "$string:permission_reason_MICROPHONE",
+//        "usedScene": {
+//          "abilities": [
+//            "EntryAbility"
+//          ],
+//          "when": "inuse"
+//        }
+//      },
+//      {
+//        "name": "ohos.permission.APPROXIMATELY_LOCATION",
+//        "reason": "$string:permission_reason_MICROPHONE",
+//        "usedScene": {
+//          "abilities": [
+//            "EntryAbility"
+//          ],
+//          "when": "inuse"
+//        }
+//      },
     ]
   }
 }

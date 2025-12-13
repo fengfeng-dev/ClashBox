@@ -2,23 +2,55 @@
   "app": {
     "signingConfigs": [
       {
-        "name": "default",
+        "name": "debug",
         "type": "HarmonyOS",
         "material": {
-          "certpath": "./sign/debug/bananaDebug.cer",
-          "keyAlias": "bananago",
-          "keyPassword": "0000001A298403913191E621EC6FF1DCC46213D30458EF55C51A661D747FF601AFFF24E074B1625EC124",
-          "profile": "./sign/debug/bananaDebug.p7b",
-          "signAlg": "SHA256withECDSA",
           "storeFile": "./sign/banana.p12",
-          "storePassword": "0000001AD67C17A409BE61EE37452AE7B7D5500B5E6B031210C7271CC39D966540750E10097175149D53"
+          "storePassword": "0000001AF9404D4895BF4E84C7643C885E230D4E014B138CBCD2FD8F1995FA725C3F92EDDD3584BB4339",
+          "keyAlias": "bananago",
+          "keyPassword": "0000001A89ABD09C6893F31BC05103ADE7225A066D96108CE4664657FA46151687282AC8C1D19D0A2692",
+          "signAlg": "SHA256withECDSA",
+          "profile": "./sign/debug/debug.p7b",
+          "certpath": "./sign/debug/debug.cer"
+        }
+      },
+      {
+        "name": "release",
+        "type": "HarmonyOS",
+        "material": {
+          "storeFile": "./sign/banana.p12",
+          "storePassword": "0000001A7F913C27F7839A815EAF190591719DF068F14784E08A651A1C3AC87F3C0F73021FBAD75D441D",
+          "keyAlias": "bananago",
+          "keyPassword": "0000001AF4EAFEC3D88294F0FE9E9E51FA19F9C4E6CA4A82720C3BC22369F6E099BAD0430A73BF57E88B",
+          "signAlg": "SHA256withECDSA",
+          "profile": "./sign/release/release.p7b",
+          "certpath": "./sign/release/release.cer"
         }
       }
     ],
     "products": [
       {
         "name": "default",
-        "signingConfig": "default",
+        "signingConfig": "debug",
+        "compatibleSdkVersion": "5.0.2(14)",
+        "targetSdkVersion": "5.0.2(14)",
+        "runtimeOS": "HarmonyOS",
+        "buildOption": {
+          "strictMode": {
+            "caseSensitiveCheck": true,
+            "useNormalizedOHMUrl": true
+          },
+          "externalNativeOptions": {
+            "abiFilters": [
+              "arm64-v8a",
+              "x86_64"
+            ]
+          }
+        }
+      },
+      {
+        "name": "release",
+        "signingConfig": "release",
         "compatibleSdkVersion": "5.0.2(14)",
         "targetSdkVersion": "5.0.2(14)",
         "runtimeOS": "HarmonyOS",
@@ -73,7 +105,8 @@
         {
           "name": "default",
           "applyToProducts": [
-            "default"
+            "default",
+            "release"
           ]
         }
       ]
