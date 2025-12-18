@@ -325,7 +325,7 @@ export class AccelerateViewModel {
 
       const profile: Profile = new Profile(ProfileType.Url, pcSub)
       profile.loadContext(AppUtil.getContext());
-      profile.name = '香蕉VPN';
+      profile.name = '香蕉加速器';
       profile.autoUpdate = false;
 
       pendingProfile = profile;
@@ -430,7 +430,7 @@ export class AccelerateViewModel {
     if (isExpired(this.userInfo)) {
       DialogHelper.showCustomDialog<BasicAlertDialogOptions>(wrapBuilder(BasicAlertDialog), {
         title: '您的会员已到期',
-        message: '香蕉VPN会员已过期，请及时续费!!!',
+        message: '香蕉加速器会员已过期，请及时续费!!!',
         confirm: '立即续费',
         onCloseClick: () => {
         },

@@ -23,7 +23,7 @@ struct AnnouncementComponent {
         .zIndex(1)
         .alignSelf(ItemAlign.Start)
       Column() {
-        Text('香蕉VPN 官方公告')
+        Text('香蕉加速器 官方公告')
           .width(280)
           .height(79)
           .fontSize(22)

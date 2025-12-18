@@ -24,7 +24,7 @@ struct AcceleratePage {
             this.viewModel.onPersonalCenterClick()
           })
 
-        Text("香蕉VPN").fontColor($r("app.color.titleColor")).fontSize(20).fontWeight(FontWeight.Bold)
+        Text("香蕉加速器").fontColor($r("app.color.titleColor")).fontSize(20).fontWeight(FontWeight.Bold)
           .alignRules({
             center: { anchor: "__container__", align: VerticalAlign.Center },
             middle: { anchor: "__container__", align: HorizontalAlign.Center }

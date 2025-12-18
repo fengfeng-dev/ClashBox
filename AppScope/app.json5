@@ -3,8 +3,8 @@
     "bundleName": "com.bananago.speed.homs", // 测试版 图标前景为app_icon_pre
     // "bundleName": "org.xbgroup.clashbox", // 正式版 图标前景为panda
     "vendor": "example",
-    "versionCode": 100,
-    "versionName": "1.0.0",
+    "versionCode": 101,
+    "versionName": "1.0.1",
     "icon": "$media:app_icon",
     "label": "$string:app_name"
   }

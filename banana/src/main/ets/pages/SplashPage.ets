@@ -32,7 +32,7 @@ struct SplashPage {
           .width(121)
           .height(180)
 
-        Text("香蕉VPN")
+        Text("香蕉加速器")
           .fontSize(34)
           .fontWeight(FontWeight.Bold)
           .fontColor($r('app.color.titleColor'))
