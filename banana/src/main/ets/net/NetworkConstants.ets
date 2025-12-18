@@ -39,7 +39,7 @@ class NetworkConstants {
   }
 
   getSendEmailCodeUrl(): string {
-    return `${this.getBaseUrl()}/auth/send`
+    return `${this.getBaseUrl()}/auth/sendEmailCode`
   }
 
   getNodeUrl(): string {

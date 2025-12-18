@@ -36,7 +36,7 @@ struct ForgetPasswordPage {
             .fontWeight(FontWeight.Medium)
             .margin({ top: 20 })
           Row() {
-            TextInput({text:this.viewModel.emailCode, placeholder: "请输入邮箱验证码" })
+            TextInput({text:$$this.viewModel.emailCode, placeholder: "请输入邮箱验证码" })
               .caretColor($r("app.color.themeColor"))
               .type(InputType.Normal)
               .padding({ left: 0, right: 0 })

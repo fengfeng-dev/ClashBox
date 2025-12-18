@@ -97,7 +97,7 @@ class ApiService {
 
   async getEmailCode(email: string) {
     return axiosClient.post<BaseResponse<SendEmailCodeResponseBean>>({
-      url: NetworkConstants.getRestPassUrl(),
+      url: NetworkConstants.getSendEmailCodeUrl(),
       headers: new AxiosHeaders(),
       showLoading: true,
       data: {
@@ -107,7 +107,7 @@ class ApiService {
   }
 
   async resetPassword(email: string, emailCode: string, password: string, confirmPassword: string) {
-    return axiosClient.post<BaseResponse<LoginResponseBean>>({
+    return axiosClient.post<BaseResponse<object>>({
       url: NetworkConstants.getRestPassUrl(),
       headers: new AxiosHeaders(),
       showLoading: true,

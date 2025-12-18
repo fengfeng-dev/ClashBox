@@ -1,4 +1,4 @@
-import { StrUtil } from '@pura/harmony-utils'
+import { ObjectUtil, StrUtil } from '@pura/harmony-utils'
 import ApiService from '../net/ApiService'
 import { showToast } from '../utils/ToastUtil'
 import { router } from '@kit.ArkUI'
@@ -68,11 +68,17 @@ export class ForgetPasswordViewModel {
       this.email, this.emailCode, this.password, this.confirmPassword
     )
     if (response.isSuccess() && response.data) {
-      showToast('重置成功，去登录');
-      router.clear();
-      router.pushUrl({
-        url: 'pages/LoginPage',
-      })
+      const reset = ObjectUtil.getValue<number>(response.data, 'ret');
+      if(reset){
+        const msg = ObjectUtil.getValue<string>(response.data, 'msg');
+        showToast( msg)
+      }else{
+        showToast('重置成功，去登录');
+        router.clear();
+        router.pushUrl({
+          url: 'pages/LoginPage',
+        })
+      }
     } else {
       showToast(response.message('重置密码失败'))
     }
