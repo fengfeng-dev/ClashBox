@@ -68,7 +68,7 @@ struct LoginPage {
 
           Row() {
             Blank()
-            Text("忘记密码?")
+            Text("重置密码")
               .fontColor($r("app.color.titleColor"))
               .fontSize(16)
               .fontWeight(FontWeight.Medium)

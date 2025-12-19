@@ -79,7 +79,7 @@ class NetworkConstants {
   }
 
   getRestPassUrl(): string {
-    return `${this.getBaseUrl()}/password/reset`
+    return `${this.getBaseUrl()}/password/reset_password`
   }
 
   getUserRegisterUrl(): string {

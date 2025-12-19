@@ -9,7 +9,7 @@ struct ForgetPasswordPage {
     Scroll() {
       RelativeContainer() {
         Column() {
-          Text("忘记密码")
+          Text("重置密码")
             .fontColor($r("app.color.titleColor"))
             .fontSize(50)
 
@@ -30,46 +30,46 @@ struct ForgetPasswordPage {
             .borderColor('#D8D8D8')
             .borderWidth({ bottom: 1 })
 
-          Text("邮箱验证码")
+          // Text("邮箱验证码")
+          //   .fontColor($r("app.color.titleColor"))
+          //   .fontSize(20)
+          //   .fontWeight(FontWeight.Medium)
+          //   .margin({ top: 20 })
+          // Row() {
+          //   TextInput({text:$$this.viewModel.emailCode, placeholder: "请输入邮箱验证码" })
+          //     .caretColor($r("app.color.themeColor"))
+          //     .type(InputType.Normal)
+          //     .padding({ left: 0, right: 0 })
+          //     .margin({ top: 5 })
+          //     .layoutWeight(1)
+          //     .backgroundColor(Color.Transparent)
+          //     .borderRadius(0)
+          //     .borderColor('#D8D8D8')
+          //     .borderWidth({ bottom: 1 })
+          //
+          //   Button(this.viewModel.smsCodeButtonText)
+          //     .width(120)
+          //     .padding({
+          //       top: 10,
+          //       bottom: 10
+          //     })
+          //     .enabled(this.viewModel.smsCodeButtonEnable)
+          //     .fontColor($r("app.color.white"))
+          //     .fontSize(16)
+          //     .backgroundColor($r("app.color.black"))
+          //     .onClick(() => {
+          //       this.viewModel.onGetEmailCodeClick()
+          //     })
+          // }
+          // .width("100%")
+
+          Text("旧密码")
             .fontColor($r("app.color.titleColor"))
             .fontSize(20)
             .fontWeight(FontWeight.Medium)
             .margin({ top: 20 })
-          Row() {
-            TextInput({text:$$this.viewModel.emailCode, placeholder: "请输入邮箱验证码" })
-              .caretColor($r("app.color.themeColor"))
-              .type(InputType.Normal)
-              .padding({ left: 0, right: 0 })
-              .margin({ top: 5 })
-              .layoutWeight(1)
-              .backgroundColor(Color.Transparent)
-              .borderRadius(0)
-              .borderColor('#D8D8D8')
-              .borderWidth({ bottom: 1 })
 
-            Button(this.viewModel.smsCodeButtonText)
-              .width(120)
-              .padding({
-                top: 10,
-                bottom: 10
-              })
-              .enabled(this.viewModel.smsCodeButtonEnable)
-              .fontColor($r("app.color.white"))
-              .fontSize(16)
-              .backgroundColor($r("app.color.black"))
-              .onClick(() => {
-                this.viewModel.onGetEmailCodeClick()
-              })
-          }
-          .width("100%")
-
-          Text("密码")
-            .fontColor($r("app.color.titleColor"))
-            .fontSize(20)
-            .fontWeight(FontWeight.Medium)
-            .margin({ top: 20 })
-
-          TextInput({text:$$this.viewModel.password, placeholder: "请输入密码" })
+          TextInput({text:$$this.viewModel.password, placeholder: "请输入旧密码" })
             .caretColor($r("app.color.themeColor"))
             .type(InputType.Password)
             .margin({ top: 5 })
@@ -79,13 +79,13 @@ struct ForgetPasswordPage {
             .borderColor('#D8D8D8')
             .borderWidth({ bottom: 1 })
 
-          Text("再次密码")
+          Text("新密码")
             .fontColor($r("app.color.titleColor"))
             .fontSize(20)
             .fontWeight(FontWeight.Medium)
             .margin({ top: 20 })
 
-          TextInput({text:$$this.viewModel.confirmPassword, placeholder: "请确认密码" })
+          TextInput({text:$$this.viewModel.confirmPassword, placeholder: "请输入新密码" })
             .caretColor($r("app.color.themeColor"))
             .type(InputType.Password)
             .margin({ top: 5 })

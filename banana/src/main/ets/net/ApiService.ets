@@ -113,9 +113,8 @@ class ApiService {
       showLoading: true,
       data: {
         email: email,
-        emailcode: emailCode,
-        passwd: password,
-        repasswd: confirmPassword
+        password: password,
+        new_password: confirmPassword
       }
     })
   }

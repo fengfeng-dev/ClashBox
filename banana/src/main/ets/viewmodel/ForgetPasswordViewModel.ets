@@ -1,4 +1,4 @@
-import { ObjectUtil, StrUtil } from '@pura/harmony-utils'
+import { DialogUtil, ObjectUtil, StrUtil } from '@pura/harmony-utils'
 import ApiService from '../net/ApiService'
 import { showToast } from '../utils/ToastUtil'
 import { router } from '@kit.ArkUI'
@@ -47,18 +47,18 @@ export class ForgetPasswordViewModel {
     if (StrUtil.isEmpty(this.email)) {
       toastMsg = '邮箱不能为空!'
     }
-    if (StrUtil.isEmpty(this.emailCode)) {
-      toastMsg = '邮箱验证码不能为空!'
-    }
+    // if (StrUtil.isEmpty(this.emailCode)) {
+    //   toastMsg = '邮箱验证码不能为空!'
+    // }
     if (StrUtil.isEmpty(this.password)) {
-      toastMsg = '密码不能为空!'
+      toastMsg = '旧密码不能为空!'
     }
     if (StrUtil.isEmpty(this.confirmPassword)) {
-      toastMsg = '确认密码不能为空!'
+      toastMsg = '新密码不能为空!'
     }
-    if (!(this.password === this.confirmPassword)) {
-      toastMsg = '密码前后不一致!'
-    }
+    // if (!(this.password === this.confirmPassword)) {
+    //   toastMsg = '密码前后不一致!'
+    // }
     if (StrUtil.isNotEmpty(toastMsg)) {
       showToast(toastMsg)
       return;
@@ -69,15 +69,21 @@ export class ForgetPasswordViewModel {
     )
     if (response.isSuccess() && response.data) {
       const reset = ObjectUtil.getValue<number>(response.data, 'ret');
-      if(reset){
-        const msg = ObjectUtil.getValue<string>(response.data, 'msg');
-        showToast( msg)
-      }else{
-        showToast('重置成功，去登录');
-        router.clear();
-        router.pushUrl({
-          url: 'pages/LoginPage',
+      const msg = ObjectUtil.getValue<string>(response.data, 'msg');
+      if(reset == 1){
+        DialogUtil.showConfirmDialog({
+          message: '重置成功，去登录？',
+          confirm: {
+            value: '确定', fontColor: $r('app.color.themeColorLight'), action: () => {
+              router.clear();
+              router.replaceUrl({
+                url: "pages/LoginPage"
+              })
+            }
+          }
         })
+      }else{
+        showToast( msg)
       }
     } else {
       showToast(response.message('重置密码失败'))
